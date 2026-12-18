@@ -1,0 +1,428 @@
+:root{
+  --void:#0A0C1F;
+  --deep:#0A0C1F;
+  --nebula:#7C6CFF;
+  --nebula-strong:#6A55F0;
+  --nebula-soft:#B4A8FF;
+  --aurora:#7FB0FF;
+  --gold:#C4B2FF;
+  --rose:#B26AF0;
+  --text:#E8E8FF;
+  --muted:#9298C8;
+  --panel:#12163A;
+  --panel-solid:#12163A;
+  --line:rgba(140,130,255,.18);
+  --danger:#F0A0D8;
+  --radius:16px;
+  --font-display:"Space Grotesk","Sora",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-data:"Space Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;}
+[hidden]{display:none !important;}
+html{background:var(--void);}
+body{
+  margin:0;color:var(--text);font-family:var(--font-body);min-height:100vh;min-height:100dvh;
+  background:linear-gradient(180deg,#0A0C1F 0%,#0D1030 100%) fixed;
+}
+:focus-visible{outline:2px solid var(--aurora);outline-offset:2px;}
+button{font:inherit;cursor:pointer;color:inherit;}
+#starfield{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+
+.app{
+  position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:22px 20px 22px;
+  min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;gap:14px;
+}
+main{flex:1;display:flex;flex-direction:column;min-height:0;}
+
+/* ---------- cabecera ---------- */
+header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.brand{display:flex;align-items:center;gap:12px;}
+.logo{width:36px;height:36px;flex-shrink:0;}
+h1{font-family:var(--font-display);font-size:1.3rem;font-weight:600;margin:0;letter-spacing:-0.015em;}
+.tagline{margin:1px 0 0;color:var(--muted);font-size:.8rem;}
+.top-right{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.count{margin:0;font-family:var(--font-data);font-size:.8rem;color:var(--muted);}
+
+.btn{
+  background:var(--nebula-strong);color:#fff;border:1px solid transparent;border-radius:999px;
+  padding:10px 18px;font-weight:600;font-size:.9rem;transition:background .15s ease;
+}
+.btn:hover{background:var(--nebula);}
+.btn.secondary{background:transparent;color:var(--text);border-color:var(--line);}
+.btn.secondary:hover{background:rgba(124,108,255,.16);}
+.btn.danger{background:transparent;color:var(--danger);border-color:var(--line);}
+.btn.danger:hover{background:rgba(255,157,184,.1);}
+
+.view-toggle{display:inline-flex;padding:3px;border:1px solid var(--line);border-radius:999px;background:transparent;}
+.view-toggle button{
+  background:none;border:0;border-radius:999px;padding:7px 16px;font-size:.85rem;font-weight:500;color:var(--muted);
+}
+.view-toggle button[aria-pressed="true"]{background:rgba(124,108,255,.22);color:var(--text);}
+
+/* ---------- barra de herramientas ---------- */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+input[type=text],input[type=search],input[type=date],textarea,select{
+  background:rgba(124,108,255,.07);color:var(--text);border:1px solid var(--line);
+  border-radius:12px;padding:9px 12px;font:inherit;font-size:.92rem;width:100%;
+}
+input::placeholder,textarea::placeholder{color:#7A80B0;}
+select option{background:var(--panel-solid);color:var(--text);}
+input[type=search]{max-width:300px;}
+#typeFilter{width:auto;max-width:200px;}
+textarea{resize:vertical;min-height:60px;}
+.checkbox-row{display:flex;align-items:center;gap:8px;font-size:.88rem;cursor:pointer;}
+.checkbox-row input{width:auto;accent-color:var(--nebula);}
+
+.status-banner{
+  background:rgba(178,106,240,.1);border:1px solid rgba(178,106,240,.3);border-radius:12px;
+  padding:10px 14px;font-size:.85rem;
+}
+
+/* ---------- cielo ---------- */
+.sky-section{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0;}
+.sky{
+  position:relative;flex:1;min-height:460px;border:1px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;
+  background:rgba(18,22,58,.12);
+}
+.sky.grabbing{cursor:grabbing;}
+.world{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;}
+.world.flying{transition:transform .55s ease;}
+.lines{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none;}
+.lines line{stroke-width:1;vector-effect:non-scaling-stroke;opacity:.45;}
+.sky.no-lines .const{display:none;}
+.sys circle{fill:none;stroke-width:1;vector-effect:non-scaling-stroke;stroke-dasharray:3 6;opacity:.3;}
+.sky-caption{margin:0;font-size:.76rem;color:var(--muted);line-height:1.5;max-width:90ch;}
+
+.sky-chips{
+  position:absolute;left:12px;top:12px;right:70px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none;z-index:3;
+}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;font-size:.74rem;color:var(--text);
+  background:rgba(124,108,255,.07);border:1px solid var(--line);border-radius:999px;padding:3px 10px;
+}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--c);display:block;}
+.sky.no-lines .sky-chips{display:none;}
+
+.sky-empty{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:12px;text-align:center;padding:20px;z-index:2;
+}
+.sky-empty p{margin:0;font-family:var(--font-display);font-size:1.3rem;font-weight:500;}
+
+.sky-controls{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px;z-index:4;}
+.sky-controls button{
+  width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--panel);
+  font-size:1.1rem;line-height:1;display:flex;align-items:center;justify-content:center;
+}
+.sky-controls button:hover{background:rgba(124,108,255,.3);}
+
+.tip{
+  position:absolute;pointer-events:none;z-index:5;padding:8px 11px;background:var(--panel-solid);
+  border:1px solid var(--line);border-radius:10px;font-size:.82rem;transform:translate(-50%,-100%);
+  white-space:nowrap;opacity:0;transition:opacity .12s;max-width:260px;overflow:hidden;text-overflow:ellipsis;
+}
+.tip.on{opacity:1;}
+.tip b{display:block;font-family:var(--font-display);font-weight:500;}
+.tip span{color:var(--muted);font-size:.74rem;}
+.tip .st{color:var(--gold);letter-spacing:1px;}
+
+/* astros */
+.astro{position:absolute;left:0;top:0;width:0;height:0;}
+.body{
+  position:absolute;left:0;top:0;width:var(--size);height:var(--size);transform:translate(-50%,-50%);
+  padding:0;border:0;background:none;display:block;transition:opacity .25s;
+}
+.body.dim{opacity:.14;}
+.body.dim + .label{opacity:.08 !important;}
+.body.selected .orb,.body.selected .core{outline:2px solid var(--text);outline-offset:3px;}
+
+.orb{
+  position:absolute;inset:0;border-radius:50%;overflow:hidden;
+  background:var(--tone);
+  transition:scale .18s;
+}
+.orb img{width:100%;height:100%;object-fit:cover;display:block;}
+.orb::after{
+  content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.18),transparent 50%);
+}
+.body:hover .orb,.body:focus-visible .orb{scale:1.12;}
+
+.ring{
+  position:absolute;left:50%;top:50%;width:calc(var(--size)*1.9);height:calc(var(--size)*.58);
+  margin:calc(var(--size)*-.29) 0 0 calc(var(--size)*-.95);border-radius:50%;
+  border:calc(var(--size)*.055) solid color-mix(in srgb,var(--gold) 75%,transparent);
+  transform:rotate(-20deg);pointer-events:none;
+}
+.ring.front{clip-path:inset(50% 0 0 0);}
+
+.body.star .core{
+  position:absolute;left:50%;top:50%;width:calc(var(--size)*.5);height:calc(var(--size)*.5);
+  margin:calc(var(--size)*-.25) 0 0 calc(var(--size)*-.25);border-radius:50%;background:#fff;
+  box-shadow:0 0 calc(var(--size)*.9) calc(var(--size)*.18) color-mix(in srgb,var(--tone) 70%,transparent),0 0 3px #fff;
+  transition:scale .18s;
+}
+.body.star .flare{
+  position:absolute;left:50%;top:50%;width:calc(var(--size)*2.8);height:1.5px;
+  margin:-.75px 0 0 calc(var(--size)*-1.4);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);
+}
+.body.star .flare.v{transform:rotate(90deg);}
+.body.star::before{content:"";position:absolute;inset:-11px;}
+.body.star:hover .core,.body.star:focus-visible .core{scale:1.5;}
+
+.label{
+  position:absolute;left:0;top:calc(var(--lsize)/2 + 8px);transform:translateX(-50%);
+  font-size:11px;line-height:1.2;font-weight:500;white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis;
+  text-shadow:0 1px 3px rgba(0,0,0,.8);opacity:0;transition:opacity .2s;pointer-events:none;
+}
+.sky.show-labels .label{opacity:.92;}
+
+/* lunas (mods) */
+.orbit{
+  position:absolute;left:0;top:0;width:calc(var(--r)*2);height:calc(var(--r)*2);
+  margin:calc(var(--r)*-1) 0 0 calc(var(--r)*-1);border-radius:50%;border:1px dashed rgba(140,130,255,.25);
+  animation:spin var(--dur) linear infinite;animation-delay:var(--delay);pointer-events:none;
+}
+.orbit .body{left:50%;top:0;pointer-events:auto;}
+.orbit .orb{animation:spin-rev var(--dur) linear infinite;animation-delay:var(--delay);}
+.orbit:hover,.orbit:hover .orb{animation-play-state:paused;}
+@keyframes spin{to{transform:rotate(360deg);}}
+@keyframes spin-rev{to{transform:rotate(-360deg);}}
+
+/* nacimiento de una estrella */
+.astro.born{animation:born 1.3s cubic-bezier(.2,.8,.2,1) both;}
+.astro.born::before{
+  content:"";position:absolute;left:0;top:0;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;
+  border:2px solid var(--gold);animation:pulse 1.5s ease-out both;pointer-events:none;
+}
+@keyframes born{0%{scale:0;filter:brightness(5);}55%{scale:1.5;filter:brightness(2.4);}100%{scale:1;filter:brightness(1);}}
+@keyframes pulse{from{scale:1;opacity:.9;}to{scale:12;opacity:0;}}
+
+/* ---------- panel de detalle ---------- */
+.detail{
+  position:fixed;z-index:40;right:20px;top:92px;width:340px;max-width:calc(100vw - 24px);
+  max-height:calc(100vh - 116px);max-height:calc(100dvh - 116px);overflow:auto;
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;
+  box-shadow:0 12px 32px rgba(0,0,0,.35);animation:slidein .22s ease-out;
+}
+@keyframes slidein{from{opacity:0;transform:translateX(14px);}to{opacity:1;transform:none;}}
+.detail-close{
+  position:absolute;right:10px;top:10px;width:32px;height:32px;border-radius:50%;border:0;background:transparent;
+  font-size:1.4rem;line-height:1;color:var(--muted);
+}
+.detail-close:hover{color:var(--text);background:rgba(124,108,255,.2);}
+.detail-head{display:flex;gap:14px;padding-right:26px;}
+.detail-cover{width:84px;height:112px;border-radius:10px;flex-shrink:0;}
+.detail .kind{margin:0 0 2px;font-size:.76rem;color:var(--aurora);}
+.detail h2{font-family:var(--font-display);font-size:1.2rem;font-weight:700;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em;}
+.detail .meta{margin:0 0 3px;font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:7px;}
+.detail .meta.data{font-family:var(--font-data);font-size:.76rem;}
+.detail .dot{width:9px;height:9px;border-radius:50%;background:var(--c);flex-shrink:0;}
+.stars{color:var(--gold);font-size:.95rem;letter-spacing:2px;margin-top:4px;}
+.detail section{margin-top:16px;}
+.detail h3{margin:0 0 6px;font-family:var(--font-display);font-size:.85rem;font-weight:500;color:var(--muted);}
+.notes{margin:0;font-size:.9rem;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;}
+.linkbtn{
+  background:rgba(124,108,255,.16);border:1px solid var(--line);border-radius:999px;padding:4px 12px;
+  font-size:.82rem;margin:0 6px 6px 0;
+}
+.linkbtn:hover{background:rgba(124,108,255,.32);}
+.linkbtn.moon{background:rgba(178,106,240,.14);}
+.detail-actions{display:flex;gap:8px;margin-top:18px;}
+.detail-actions .btn{flex:1;padding:8px 12px;}
+
+/* ---------- carátulas (catálogo y panel) ---------- */
+.cover{
+  position:relative;background:#171B45;display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.cover::before{content:"✦";font-size:1.8rem;color:var(--muted);opacity:.45;}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;}
+
+/* ---------- catálogo ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:16px;}
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+  display:flex;flex-direction:column;
+}
+.card{transition:border-color .15s;}
+.card:hover{border-color:var(--nebula);}
+.card-main{
+  display:flex;flex-direction:column;text-align:left;background:none;border:0;padding:0;flex:1;
+}
+.card .cover{aspect-ratio:3/4;width:100%;}
+.card-body{padding:10px 12px 8px;display:flex;flex-direction:column;gap:4px;}
+.card-title{font-family:var(--font-display);font-weight:500;font-size:.98rem;line-height:1.25;}
+.card-meta{color:var(--muted);font-size:.76rem;}
+.card-meta.data{font-family:var(--font-data);}
+.mod-badge{
+  align-self:flex-start;font-size:.68rem;font-weight:600;background:rgba(178,106,240,.14);
+  color:#D9C2FF;border:0;padding:1px 8px;border-radius:999px;
+}
+.card-actions{display:flex;gap:6px;padding:4px 12px 12px;}
+.card-actions .btn{flex:1;padding:6px 8px;font-size:.78rem;}
+.empty{
+  text-align:center;color:var(--muted);padding:60px 20px;border:1px dashed var(--line);border-radius:var(--radius);
+  font-family:var(--font-display);font-size:1.1rem;
+}
+
+/* ---------- modal ---------- */
+.overlay{
+  position:fixed;inset:0;background:rgba(5,6,20,.75);
+  display:none;align-items:flex-start;justify-content:center;padding:5vh 16px;overflow:auto;z-index:60;
+}
+.overlay.open{display:flex;}
+.modal{
+  background:var(--panel-solid);border:1px solid var(--line);border-radius:var(--radius);padding:22px;
+  max-width:450px;width:100%;box-shadow:0 16px 40px rgba(0,0,0,.45);
+}
+.modal h2{margin:0 0 14px;font-family:var(--font-display);font-size:1.25rem;font-weight:700;}
+.field{margin-bottom:12px;}
+.field label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:5px;}
+.field .checkbox-row{color:var(--text);font-size:.88rem;margin-bottom:0;}
+.rating-picker{display:flex;gap:4px;font-size:1.5rem;color:rgba(146,152,200,.35);}
+.rating-picker span{cursor:pointer;transition:color .1s;}
+.rating-picker span.active{color:var(--gold);}
+.cover-row{display:flex;gap:10px;align-items:center;}
+.cover-preview{
+  width:56px;height:74px;border-radius:8px;background:#171B45;flex-shrink:0;
+  overflow:hidden;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);
+  color:var(--muted);font-size:1.4rem;
+}
+.cover-preview img{width:100%;height:100%;object-fit:cover;}
+.cover-buttons{display:flex;flex-direction:column;gap:6px;flex:1;}
+.cover-buttons .btn.secondary{width:100%;text-align:center;}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;}
+.hint{font-size:.76rem;color:var(--muted);margin:6px 0 0;line-height:1.45;}
+.auto-results{display:flex;gap:8px;overflow-x:auto;padding:10px 0;margin-top:8px;}
+.auto-result{
+  flex-shrink:0;width:72px;cursor:pointer;border:2px solid transparent;border-radius:10px;padding:2px;text-align:center;
+}
+.auto-result:hover{border-color:var(--aurora);}
+.auto-result img{width:100%;height:96px;object-fit:cover;border-radius:7px;background:#171B45;display:block;}
+.auto-result .r-name{
+  font-size:.65rem;color:var(--muted);margin-top:4px;line-height:1.2;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.auto-results .r-status{font-size:.8rem;color:var(--muted);padding:8px 4px;}
+
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-thumb{background:rgba(140,130,255,.3);border-radius:6px;}
+
+/* ---------- móvil ---------- */
+@media (max-width:720px){
+  .app{padding:16px 12px;}
+  .sky{min-height:62vh;}
+  .detail{left:10px;right:10px;top:auto;bottom:10px;width:auto;max-height:66vh;max-height:66dvh;animation-name:slideup;}
+  .sky-chips{right:60px;}
+}
+@keyframes slideup{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+
+/* ---------- movimiento reducido ---------- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important;}
+  .orbit{transform:rotate(var(--phase));}
+  .orbit .orb{transform:rotate(calc(var(--phase) * -1));}
+}
+
+/* ---------- astros libres (soles, planetas y estrellas sin juego) ---------- */
+.body.sun .corona{
+  position:absolute;inset:-48%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,color-mix(in srgb,var(--tone) 22%,transparent) 0%,transparent 65%);
+}
+.body.sun .orb{
+  background:radial-gradient(circle,color-mix(in srgb,var(--tone) 40%,white) 0%,var(--tone) 70%);
+  box-shadow:0 0 calc(var(--size)*.5) color-mix(in srgb,var(--tone) 35%,transparent);
+}
+.body.sun .orb::after{background:radial-gradient(circle at 36% 30%,rgba(255,255,255,.22),transparent 40%);}
+
+/* los nombres de soles, planetas y estrellas libres siempre se leen, con tamaño fijo en pantalla */
+.label.custom{
+  opacity:.95;font-family:var(--font-display);font-weight:500;
+  font-size:calc(var(--fs)/var(--s,1));top:calc(var(--lsize)/2 + 8px/var(--s,1));max-width:calc(260px/var(--s,1));
+}
+.label.custom.sun{--fs:17px;}
+.label.custom.planet{--fs:14px;}
+.label.custom.star{--fs:12px;}
+
+.mini-orb{
+  position:absolute;left:50%;top:50%;width:62%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+  background:var(--tone);
+}
+.mini-orb.sun{background:radial-gradient(circle,#fff 0%,color-mix(in srgb,var(--tone) 35%,white) 22%,var(--tone) 62%,color-mix(in srgb,var(--tone) 65%,#7a2d00) 100%);box-shadow:0 0 26px 6px color-mix(in srgb,var(--tone) 55%,transparent);}
+.mini-orb.star{width:14px;background:#fff;box-shadow:0 0 22px 7px color-mix(in srgb,var(--tone) 75%,transparent);}
+
+.custom-badge{background:color-mix(in srgb,var(--tone) 22%,transparent);border-color:var(--tone);color:var(--text);}
+.empty-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+.notes.muted{color:var(--muted);}
+.add-row{margin-top:4px;}
+.linkbtn.add{background:transparent;border-style:dashed;color:var(--aurora);}
+
+/* formulario de astros libres */
+.modal[data-mode="game"] .only-custom{display:none;}
+.modal[data-mode="custom"] .only-game{display:none;}
+.type-picker{display:inline-flex;padding:3px;border:1px solid var(--line);border-radius:999px;background:transparent;}
+.type-picker button{background:none;border:0;border-radius:999px;padding:6px 16px;font-size:.85rem;font-weight:500;color:var(--muted);}
+.type-picker button[aria-pressed="true"]{background:rgba(124,108,255,.3);color:var(--text);}
+.swatches{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.swatch{width:26px;height:26px;border-radius:50%;border:2px solid transparent;background:var(--c);padding:0;}
+.swatch.active{border-color:#fff;}
+.swatches input[type=color]{width:30px;height:30px;padding:0;border:1px solid var(--line);border-radius:50%;background:none;cursor:pointer;}
+
+/* mover astros */
+.sky.dragging-body,.sky.dragging-body *{cursor:grabbing !important;}
+.sky.dragging-body .lines{opacity:0;}
+.sky.dragging-body .astro .body.selected{filter:none;}
+
+/* aviso de espacio */
+.storage{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:.76rem;color:var(--muted);}
+.storage p{margin:0;}
+.storage-bar{width:120px;height:6px;border-radius:999px;background:rgba(154,150,196,.22);overflow:hidden;flex-shrink:0;}
+.storage-bar i{display:block;height:100%;width:0;border-radius:999px;background:var(--aurora);}
+.storage.low{color:#D9C2FF;}
+.storage.low .storage-bar i{background:var(--rose);}
+
+/* ---------- viajar entre cielos ---------- */
+.sky-travel{display:inline-flex;align-items:center;gap:8px;max-width:210px;padding:8px 14px;}
+.sky-travel svg{width:13px;height:13px;flex-shrink:0;color:var(--nebula-soft);}
+.sky-travel-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.skies-modal{max-width:540px;}
+.sky-list{list-style:none;margin:12px 0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:42vh;overflow:auto;}
+.sky-item{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:5px 8px 5px 4px;}
+.sky-item.current{border-color:var(--nebula);background:rgba(124,108,255,.1);}
+.sky-go{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:none;border:0;padding:6px 10px;text-align:left;border-radius:8px;}
+.sky-go:hover{background:rgba(124,108,255,.14);}
+.sky-go b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--font-display);font-weight:500;}
+.sky-go span{font-size:.76rem;color:var(--muted);}
+.sky-actions{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;}
+.sky-actions .linkbtn{margin:0;padding:3px 10px;font-size:.76rem;}
+.sky-new{display:flex;gap:8px;margin-top:6px;}
+.sky-new input{flex:1;min-width:0;}
+.sky-new .btn{white-space:nowrap;}
+.sky-io{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;}
+.sky-msg{margin-top:10px;}
+.sky-msg.err{color:var(--danger);}
+
+/* efecto de viaje */
+.warp-msg{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;
+  font-family:var(--font-display);font-size:1.15rem;color:var(--nebula-soft);
+  opacity:0;pointer-events:none;z-index:6;transition:opacity .2s;
+}
+.sky.warp-out .warp-msg{opacity:1;}
+.sky.warp-out .world{opacity:0;filter:blur(8px);transition:opacity .26s ease,filter .26s ease;}
+.sky.warp-in .world{animation:warp-in .7s ease-out both;}
+@keyframes warp-in{from{opacity:0;filter:blur(10px);}to{opacity:1;filter:blur(0);}}
+@media (max-width:720px){
+  .sky-item{flex-wrap:wrap;}
+  .sky-actions{width:100%;justify-content:flex-start;padding:0 8px 4px;}
+  .sky-travel{max-width:150px;}
+}
+
+/* icono de galaxia */
+.sky-travel svg{width:16px;height:16px;color:var(--nebula-soft);}
+.skies-modal h2{display:flex;align-items:center;gap:10px;}
+.skies-modal h2 svg{width:24px;height:24px;flex-shrink:0;color:var(--nebula-soft);}

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0B0D1F">
+<title>Bitácora Estelar</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230B0D1F'/%3E%3Cg transform='rotate(-22 20 20)'%3E%3Cellipse cx='20' cy='21' rx='15' ry='5' fill='none' stroke='%234FD1C5' stroke-width='1.6'/%3E%3C/g%3E%3Ccircle cx='20' cy='21' r='8' fill='%237B5CFF'/%3E%3Cpath d='M31 5l1.3 3.7L36 10l-3.7 1.3L31 15l-1.3-3.7L26 10l3.7-1.3z' fill='%23F5C76B'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=Space+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=7">
+</head>
+<body>
+<canvas id="starfield" aria-hidden="true"></canvas>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+        <g transform="rotate(-22 20 20)">
+          <ellipse cx="20" cy="21" rx="16" ry="5.5" fill="none" stroke="#4FD1C5" stroke-width="1.5" opacity=".55"/>
+        </g>
+        <circle cx="20" cy="21" r="9" fill="#7B5CFF"/>
+        <circle cx="17" cy="18" r="9" fill="url(#lg)" opacity=".55"/>
+        <g transform="rotate(-22 20 20)">
+          <path d="M4 21 A16 5.5 0 0 0 36 21" fill="none" stroke="#4FD1C5" stroke-width="1.5"/>
+        </g>
+        <path d="M33 3l1.5 4.2L38.7 8.7l-4.2 1.5L33 14.4l-1.5-4.2L27.3 8.7l4.2-1.5z" fill="#F5C76B"/>
+        <defs>
+          <radialGradient id="lg" cx=".3" cy=".3" r=".7">
+            <stop offset="0" stop-color="#fff" stop-opacity=".9"/>
+            <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+      </svg>
+      <div>
+        <h1>Bitácora Estelar</h1>
+        <p class="tagline">Cada final es una estrella.</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <p class="count" id="countLabel">Cargando tu cielo…</p>
+      <div class="view-toggle" role="group" aria-label="Vista">
+        <button type="button" id="viewSky" aria-pressed="true">Cielo</button>
+        <button type="button" id="viewCatalog" aria-pressed="false">Catálogo</button>
+      </div>
+      <button class="btn secondary" id="openAddAstro" type="button">Crear astro</button>
+      <button class="btn" id="openAdd" type="button">Encender estrella</button>
+    </div>
+  </header>
+
+  <div id="statusBanner" class="status-banner" style="display:none;" role="status"></div>
+
+  <div class="toolbar">
+    <input type="search" id="searchBox" placeholder="Buscar por título o plataforma…" aria-label="Buscar">
+    <select id="typeFilter" aria-label="Filtrar por tipo">
+      <option value="all">Todos los astros</option>
+      <option value="games">Solo juegos</option>
+      <option value="mods">Solo mods</option>
+      <option value="custom">Solo astros libres</option>
+    </select>
+    <label class="checkbox-row" id="constWrap">
+      <input type="checkbox" id="toggleConstellations" checked>
+      Constelaciones
+    </label>
+    <label class="checkbox-row">
+      <input type="checkbox" id="toggleMotion" checked>
+      Animaciones
+    </label>
+    <span class="motion-note" id="motionNote" hidden>Tu sistema tiene el movimiento reducido. Marca la casilla para ver las órbitas aquí.</span>
+  </div>
+
+  <main>
+    <section id="skyView" class="sky-section" aria-label="Tu cielo">
+      <div class="sky" id="sky">
+        <div class="world" id="world">
+          <svg class="lines" id="lines" aria-hidden="true"></svg>
+          <div id="bodies"></div>
+        </div>
+
+        <div class="sky-chips" id="skyChips" aria-hidden="true"></div>
+
+        <div class="sky-empty" id="skyEmpty" hidden>
+          <p>Tu cielo está vacío.</p>
+          <div class="empty-actions">
+            <button class="btn" id="emptyAdd" type="button">Enciende la primera estrella</button>
+            <button class="btn secondary" id="emptyAddAstro" type="button">Crea un sol o un planeta</button>
+          </div>
+        </div>
+
+        <div class="sky-controls">
+          <button type="button" id="zoomIn" aria-label="Acercar">+</button>
+          <button type="button" id="zoomOut" aria-label="Alejar">−</button>
+          <button type="button" id="zoomFit" aria-label="Ver todo el cielo">◎</button>
+          <button type="button" id="resetLayout" aria-label="Reordenar astros automáticamente" title="Reordenar automáticamente">↺</button>
+        </div>
+
+        <div class="tip" id="skyTip" role="presentation"></div>
+      </div>
+      <p class="sky-caption">Arrastra el cielo para moverte, o arrastra un astro para colocarlo donde quieras (lo que contiene se mueve con él). Lo que está dentro de un astro orbita a su alrededor; apunta a uno para detener el movimiento. Rueda o pellizco para acercar. En el centro está lo primero que completaste. El tamaño marca la valoración, las lunas son mods y el color es la plataforma.</p>
+    </section>
+
+    <section id="catalogView" hidden aria-label="Catálogo">
+      <div id="gridWrap"></div>
+    </section>
+  </main>
+
+  <footer class="storage" id="storage" hidden>
+    <div class="storage-bar" role="progressbar" aria-label="Espacio usado en el navegador" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="storageFill"></i></div>
+    <p id="storageText"></p>
+  </footer>
+</div>
+
+<aside class="detail" id="detail" role="dialog" aria-labelledby="detailTitle" hidden></aside>
+
+<div class="overlay" id="overlay">
+  <div class="modal" data-mode="game" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h2 id="modalTitle">Encender estrella</h2>
+    <div class="field">
+      <label for="fTitle" id="titleLabel">Título del juego *</label>
+      <input type="text" id="fTitle" placeholder="Ej: Hollow Knight">
+    </div>
+    <div class="field only-custom">
+      <label>Tipo de astro</label>
+      <div class="type-picker" id="typePicker">
+        <button type="button" data-t="sun" aria-pressed="true">Sol</button>
+        <button type="button" data-t="planet" aria-pressed="false">Planeta</button>
+        <button type="button" data-t="star" aria-pressed="false">Estrella</button>
+      </div>
+      <p class="hint">Sirven para agrupar: una saga, un género, una etapa. Lo que pongas dentro se coloca en órbita a su alrededor.</p>
+    </div>
+    <div class="field only-custom">
+      <label>Color</label>
+      <div class="swatches" id="swatches"></div>
+    </div>
+    <div class="field only-game">
+      <label>Tipo de entrada</label>
+      <div class="mod-toggle">
+        <label class="checkbox-row">
+          <input type="checkbox" id="fIsMod">
+          Es un mod de otro juego de mi lista (orbitará como luna)
+        </label>
+      </div>
+      <div class="field" id="baseGameField" style="display:none;margin-top:8px;">
+        <label for="fBaseGame">Juego base</label>
+        <select id="fBaseGame">
+          <option value="">— Selecciona el juego original —</option>
+        </select>
+      </div>
+    </div>
+    <div class="field" id="parentField">
+      <label for="fParent">Pertenece a</label>
+      <select id="fParent">
+        <option value="">— Ninguno (suelto en el cielo) —</option>
+      </select>
+    </div>
+    <div class="field only-game">
+      <label for="fPlatform">Plataforma</label>
+      <input type="text" id="fPlatform" list="platformList" placeholder="Ej: Nintendo Switch">
+      <datalist id="platformList"></datalist>
+    </div>
+    <div class="field only-game">
+      <label for="fDate">Fecha en que lo completaste</label>
+      <input type="date" id="fDate">
+    </div>
+    <div class="field only-game">
+      <label>Tu valoración</label>
+      <div class="rating-picker" id="ratingPicker">
+        <span data-v="1">★</span><span data-v="2">★</span><span data-v="3">★</span>
+        <span data-v="4">★</span><span data-v="5">★</span>
+      </div>
+    </div>
+    <div class="field">
+      <label id="coverLabel">Carátula</label>
+      <div class="cover-row">
+        <div class="cover-preview" id="coverPreview">✦</div>
+        <div class="cover-buttons">
+          <button class="btn secondary" id="btnAutoSearch" type="button">Buscar automáticamente</button>
+          <button class="btn secondary" id="btnSearchCover" type="button">Buscar en Google Imágenes</button>
+          <input type="file" id="coverFile" accept="image/*" style="display:none;">
+          <button class="btn secondary" id="btnUploadCover" type="button">Subir imagen guardada</button>
+        </div>
+      </div>
+      <div id="autoResults" class="auto-results" style="display:none;"></div>
+      <p class="hint" id="coverHint">Escribe el título y pulsa "Buscar automáticamente" para ver carátulas reales de Steam y elegir una con un clic. No hace falta registrarse en ningún sitio.</p>
+    </div>
+    <div class="field">
+      <label for="fNotes">Notas (opcional)</label>
+      <textarea id="fNotes" placeholder="Lo que quieras recordar de tu partida…"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn secondary" id="cancelBtn" type="button">Cancelar</button>
+      <button class="btn" id="saveBtn" type="button">Encender</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js?v=7"></script>
+</body>
+</html>
